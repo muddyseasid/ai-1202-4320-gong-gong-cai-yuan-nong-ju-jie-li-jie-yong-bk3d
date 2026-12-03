@@ -20,7 +20,7 @@ PYTHONPATH=src python3 -m toolturn bootstrap
 PYTHONPATH=src python3 -m toolturn status
 ```
 
-`bootstrap` 把随附数据写入空台账。`pair-borrow --input 文件` 读取一条 JSON 查询，`import`、`publish`、`rollback`、`signal` 接受同样的输入方式。`--input -` 从标准输入读取。请求结构见 [接口与数据说明](docs/SPEC.md)。
+`bootstrap` 把随附数据写入空台账。`pair-borrow --input 文件` 读取一条 JSON 查询，`import`、`publish`、`rollback`、`signal` 接受同样的输入方式。`--input -` 从标准输入读取。`pair-schedule --input 文件` 读取 `{"queries":[...]}` 做批量接力排期，逐单排一个借具时段。请求结构见 [接口与数据说明](docs/SPEC.md)。
 
 ## 启动服务
 

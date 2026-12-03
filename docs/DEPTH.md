@@ -13,6 +13,7 @@
 | M5 | 业务裁决 | 把候选裁决为可接受或排除，记录业务依据和必要的数值。 | `src/toolturn/handoff_solver/service.py`、`src/toolturn/handoff_solver/solver_rules.py` | `tests/test_policy.py` |
 | M6 | 线上事件 | 把停用、授权、观测和预约事件绑定在对象修订与生效时刻上。 | `src/toolturn/checkout_events/service.py`、`src/toolturn/checkout_events/fold.py` | `tests/test_events.py` |
 | M7 | 响应记录 | 记载查询序号与裁决，产生可对账的结果及操作证据。 | `src/toolturn/handoff_plan/service.py`、`src/toolturn/handoff_plan/present.py` | `tests/test_receipt.py` |
+| M8 | 批量接力排期 | 逐单取召回首选排一个借具时段，同批核算清理交接与已有借单，容量不足改派或候补，单笔无效不阻断整批。 | `src/toolturn/relay_schedule/service.py` | `tests/test_schedule.py` |
 
 ## 运行约束与回归验证
 

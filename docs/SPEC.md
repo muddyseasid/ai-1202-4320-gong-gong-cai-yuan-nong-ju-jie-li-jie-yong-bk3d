@@ -27,6 +27,20 @@
 
 `request` 是同一身份下的幂等键。`at` 使用 UTC Unix 秒，省略时取当前时间。`limit` 范围为 1 至 20。已验证身份可通过 `follows` 指向自己的上一条请求，查询词「还有呢」会沿用原问题，并读取当前词典、目录与授权。相同请求键不能用于不同的输入。批量查询发送到 `POST /api/pair-borrow/batch`，请求体为 `{"queries":[...]}`，最多 24 条，整批使用同一个发布版号。
 
+## 批量接力排期
+
+`POST /api/pair-borrow/batch/schedule` 接受同样的 `{"queries":[...]}`（最多 24 条），轮值管理员用它给每位园友排一个借具时段。整批沿用同一个发布版号，按提交顺序逐单处理：每单取当前召回的首选时段并占住容量，同批后续单会把此前排定的占用连同清理交接一并计入，已有借单（`reservation` 事件）同样参与容量核算。先登记的园友一旦排定不再改派，以免让他多走路或久等。
+
+每条决定在普通查询回执的基础上增加 `outcome` 与 `assignment`：
+
+| `outcome` | 含义 | 响应要点 |
+|---|---|---|
+| `assigned` | 已排一个借具时段 | `assignment` 给出 `asset`、`opens`、`returns_at`、`clean_until`、`pick_up`；首选容量不足而改派次优候选时 `reassigned` 为 `true`。 |
+| `waitlisted` | 容量不足，候补 | `assignment` 为 `null`；`displaced` 为 `true` 表示本可排上、被同批先排单挤出。 |
+| `invalid` | 单笔借用请求无效 | 附 `error`，不影响其余园友排期。 |
+
+农具报修撤回（`block` 事件）后原候选对整批失效，倒排召回与排位按当前快照更新。排期决定同样写入响应记录，`request` 幂等键语义不变。
+
 | 请求字段 | JSON 类型 | 示例 |
 |---|---|---|
 | `tool_types` | 字符串数组 | `["hoe", "rake"]` |

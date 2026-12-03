@@ -5,6 +5,7 @@ from .lending_queue import service as finder
 from .handoff_solver import service as review
 from .checkout_events import service as signals
 from .handoff_plan import service as results
+from .relay_schedule import service as relay
 from .domain import MARKET, FIELD_RULES
 from .primitives import Principal, Problem, RequestFrame, integer, key, moment, record, vector
 from .store import Store
@@ -64,6 +65,12 @@ class Desk:
                 vetted = review.decide(listing,market,scenario,requested)
                 response.append(results.issue(journal,original,role_key,mark,scenario,requested,listing,vetted))
             return {'edition':edition.number,'decisions':response}
+
+    def schedule_many(self, body, caller):
+        data = vector(body.get('queries'),'queries',24)
+        with self.store.transaction(write=True) as journal:
+            edition = versions.head(journal)
+            return relay.schedule(journal,edition,caller,data)
 
     def bootstrap(self, plan):
         with self.store.transaction(write=True) as con:

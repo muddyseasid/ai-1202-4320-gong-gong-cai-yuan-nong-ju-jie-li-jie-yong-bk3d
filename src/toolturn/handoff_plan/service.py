@@ -23,12 +23,10 @@ def guard(connection, owner, request, message):
     return receipt,digest
 
 
-def issue(connection, original, owner, stamp, frame, terms, retrieval, policy):
-    view = render(frame,terms,retrieval,policy)
-    result = view.summary()
+def persist(connection, original, owner, stamp, request, edition, signal_head, question, result):
     compact = stable(result)
-    lookup = {'edition':view.edition,'signal':view.signal_head,'question':terms.original,'response':compact,
-              'owner':owner,'request':view.request,'stamp':stamp}
+    lookup = {'edition':edition,'signal':signal_head,'question':question,'response':compact,
+              'owner':owner,'request':request,'stamp':stamp}
     if original is not None:
         if stable(original['result']) == compact:
             return result
@@ -41,6 +39,23 @@ def issue(connection, original, owner, stamp, frame, terms, retrieval, policy):
     if written.rowcount != 1:
         raise Problem('REQUEST_ID_CONFLICT','request',409)
     return result
+
+
+def issue(connection, original, owner, stamp, frame, terms, retrieval, policy, extra=None):
+    view = render(frame,terms,retrieval,policy)
+    result = view.summary()
+    if extra:
+        result = result | extra
+    return persist(connection,original,owner,stamp,view.request,view.edition,view.signal_head,terms.original,result)
+
+
+def issue_outcome(connection, original, owner, stamp, frame, edition, signal_head, error):
+    """Record a named invalid outcome so the request key stays idempotent."""
+    result = {'edition':edition.number,'settings_stamp':edition.stamp,'signal_head':signal_head,
+              'request':frame.request,'status':'invalid','operation':'pair-borrow','rows':[],
+              'metrics':{'eligible':0,'considered':0,'query_coverage':0.0,'indexed':0,'withheld':0,'rendered':0},
+              'filters':{},'error':error,'outcome':'invalid','assignment':None}
+    return persist(connection,original,owner,stamp,frame.request,edition.number,signal_head,frame.question,result)
 
 
 def previous(connection, actor, follows):
